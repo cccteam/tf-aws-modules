@@ -76,6 +76,21 @@ variable "run_command_timeout_seconds" {
   default     = 3600
 }
 
+variable "sns_iam_policy_name" {
+  type        = string
+  description = "(Optional) Name of the IAM Policy that allows publishing to the SNS topic. Defaults to the value of sns_iam_role_name."
+  default     = null
+}
+
+variable "sns_iam_role_name" {
+  type        = string
+  description = "(Required) Name of the IAM Role SSM Run Command uses to publish to the SNS topic. Must be unique in the AWS account."
+  validation {
+    condition     = trimspace(var.sns_iam_role_name) != ""
+    error_message = "sns_iam_role_name must be set to a non-empty value."
+  }
+}
+
 variable "ssm_create_task" {
   type        = bool
   description = "(Optional) Whether to create the SSM Maintenance Task. Default is 'true'."
@@ -128,6 +143,34 @@ variable "ssm_reboot_directive" {
 
 variable "ssm_service_role_arn" {
   type        = string
-  description = "(Optional) ARN of IAM Service role that can assume SSM"
+  description = "(Optional) ARN of IAM Service role that can assume SSM. Used when create_iam_role is false. The role must allow iam:PassRole on the SNS role (output ssm_sns_role_arn) for the ssm.amazonaws.com service, or SNS notifications will fail."
   default     = ""
+}
+
+variable "task_notification_sns_arn" {
+  type        = string
+  description = "(Required) The ARN of the SNS Topic to send patching events"
+}
+
+variable "task_notification_sns_events" {
+  type        = list(string)
+  description = "(Optional) Events that send an SNS notification. Possible events: 'All', 'InProgress', 'Success', 'TimedOut', 'Cancelled', 'Failed'"
+  default     = ["All"]
+  validation {
+    condition = alltrue([
+      for e in var.task_notification_sns_events :
+      contains(["All", "InProgress", "Success", "TimedOut", "Cancelled", "Failed"], e)
+    ])
+    error_message = "task_notification_sns_events must only contain: All, InProgress, Success, TimedOut, Cancelled, Failed."
+  }
+}
+
+variable "task_notification_type" {
+  type        = string
+  description = "(Optional) Possible options: 'Command', 'Invocation'. Command will trigger a notification when the status of a command changes. Invocation will trigger a notification per instance"
+  default     = "Invocation"
+  validation {
+    condition     = contains(["Command", "Invocation"], var.task_notification_type)
+    error_message = "task_notification_type must be one of: Command, Invocation."
+  }
 }

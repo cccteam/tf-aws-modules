@@ -32,6 +32,7 @@ resource "aws_ssm_maintenance_window_task" "baseline" {
     run_command_parameters {
       timeout_seconds  = var.run_command_timeout_seconds
       document_version = "$LATEST"
+      service_role_arn = aws_iam_role.sns[0].arn
       parameter {
         name   = "Operation"
         values = [var.ssm_operation_directive]
@@ -43,6 +44,11 @@ resource "aws_ssm_maintenance_window_task" "baseline" {
       cloudwatch_config {
         cloudwatch_log_group_name = var.cloudwatch_log_group_name
         cloudwatch_output_enabled = var.cloudwatch_output_enabled
+      }
+      notification_config {
+        notification_arn    = var.task_notification_sns_arn
+        notification_events = var.task_notification_sns_events
+        notification_type   = var.task_notification_type
       }
     }
   }
