@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.0](https://github.com/cccteam/tf-aws-modules/compare/ssm-patch-manager/v0.1.4...ssm-patch-manager/v0.2.0) (2026-12-22)
+
+
+### ⚠ BREAKING CHANGES
+
+* **ssm-patch-manager:** add SNS notifications for patching tasks ([#33](https://github.com/cccteam/tf-aws-modules/issues/33))
+
+### Features
+
+* **ssm-patch-manager:** add SNS notifications for patching tasks ([#33](https://github.com/cccteam/tf-aws-modules/issues/33)) ([c036d54](https://github.com/cccteam/tf-aws-modules/commit/c036d544c4a23f81b51495417aa7a654b1d43727))
+
 ## [0.1.4](https://github.com/cccteam/tf-aws-modules/compare/ssm-patch-manager/v0.1.3...ssm-patch-manager/v0.1.4) (2026-07-17)
 
 
