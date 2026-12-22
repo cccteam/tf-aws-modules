@@ -61,3 +61,45 @@ resource "aws_iam_role_policy_attachment" "permissions" {
   role       = aws_iam_role.this[0].name
   policy_arn = aws_iam_policy.permissions[0].arn
 }
+
+# Role that Run Command assumes to publish task notifications to SNS.
+data "aws_iam_policy_document" "sns_assume_role" {
+  statement {
+    sid     = "AssumeRole"
+    actions = ["sts:AssumeRole"]
+    principals {
+      type        = "Service"
+      identifiers = ["ssm.amazonaws.com"]
+    }
+  }
+}
+
+resource "aws_iam_role" "sns" {
+  count              = var.ssm_create_task ? 1 : 0
+  name               = var.sns_iam_role_name
+  assume_role_policy = data.aws_iam_policy_document.sns_assume_role.json
+  tags = {
+    Name = var.sns_iam_role_name
+  }
+}
+
+data "aws_iam_policy_document" "sns_publish" {
+  statement {
+    sid       = "SNSPublish"
+    actions   = ["sns:Publish"]
+    resources = [var.task_notification_sns_arn]
+  }
+}
+
+resource "aws_iam_policy" "sns_publish" {
+  count       = var.ssm_create_task ? 1 : 0
+  name        = local.sns_iam_policy_name
+  description = "Allows SSM Run Command to publish maintenance task notifications to SNS."
+  policy      = data.aws_iam_policy_document.sns_publish.json
+}
+
+resource "aws_iam_role_policy_attachment" "sns_publish" {
+  count      = var.ssm_create_task ? 1 : 0
+  role       = aws_iam_role.sns[0].name
+  policy_arn = aws_iam_policy.sns_publish[0].arn
+}
